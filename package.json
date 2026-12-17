@@ -17,7 +17,5 @@
     "email": "contact@halfhumangames.com",
     "url": "https://github.com/HalfHumanGames"
   },
-  "dependencies": {
-    "com.halfhumangames.common": "1.0.1"
-  }
+  "dependencies": {}
 }
