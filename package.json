@@ -1,15 +1,16 @@
 {
-  "name": "com.halfhumangames.fantasynamegenerator",
+  "name": "com.halfhumangames.namegenerator",
   "version": "1.0.1",
-  "displayName": "HHG - Fantasy Name Generator",
-  "description": "Fantasy name generator",
+  "displayName": "HHG - Name Generator",
+  "description": "Name generator: syllable-based names, or group names from a tagged lexicon and weighted templates",
   "unity": "2020.3",
   "unityRelease": "6f1",
-  "documentationUrl": "https://github.com/HalfHumanGames/HHG.FantasyNameGenerator/blob/main/README.md",
-  "changelogUrl": "https://github.com/HalfHumanGames/HHG.FantasyNameGenerator/blob/main/CHANGELOG.md",
-  "licensesUrl": "https://github.com/HalfHumanGames/HHG.FantasyNameGenerator/blob/main/LICENSE",
+  "documentationUrl": "https://github.com/HalfHumanGames/HHG.NameGenerator/blob/main/README.md",
+  "changelogUrl": "https://github.com/HalfHumanGames/HHG.NameGenerator/blob/main/CHANGELOG.md",
+  "licensesUrl": "https://github.com/HalfHumanGames/HHG.NameGenerator/blob/main/LICENSE",
   "keywords": [
     "Fantasy Name Generator",
+    "Name Grammar",
     "Name Generator"
   ],
   "author": {

@@ -4,13 +4,16 @@ using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-namespace HHG.FantasyNameGenerator.Runtime
+namespace HHG.NameGenerator.Runtime
 {
     public class FantasyNameGenerator : MonoBehaviour
     {
         private const string vowels = "aeiou";
         private const string consonants = "bcdfghjklmnpqrstvwxyz";
         private const string middleLetters = "aeioulnrst";
+        private const int lookAlikePrefixLength = 3;
+        private const int lookAlikeDistance = 2;
+        private const int maxBannedAttempts = 50;
 
         [SerializeField] private int minLength = 4;
         [SerializeField] private int maxLength = 8;
@@ -56,7 +59,9 @@ namespace HHG.FantasyNameGenerator.Runtime
             list.AddRange(Regex.Split(text, @"\r?\n").Select(s => s.Trim()).Where(s => s.Length > 0));
         }
 
-        private string InsertMiddleLetter(string prefix, string suffix)
+        private static int Range(System.Func<float> random, int max) => System.Math.Min((int)(random() * max), max - 1);
+
+        private string InsertMiddleLetter(string prefix, string suffix, System.Func<float> random)
         {
             if (prefix.Length == 0 || suffix.Length == 0)
             {
@@ -88,7 +93,7 @@ namespace HHG.FantasyNameGenerator.Runtime
 
             do
             {
-                middleLetter = validMiddleLetters[Random.Range(0, validMiddleLetters.Length)];
+                middleLetter = validMiddleLetters[Range(random, validMiddleLetters.Length)];
             }
             while (middleLetter == prefixLastChar || middleLetter == suffixFirstChar);
 
@@ -107,7 +112,60 @@ namespace HHG.FantasyNameGenerator.Runtime
             }
         }
 
-        public string GenerateName()
+        public string GenerateName() => GenerateName(() => Random.value);
+
+        // random returns [0, 1), so the caller decides the stream; names that look like a banned one (like a teammate's) are rerolled
+        public string GenerateName(System.Func<float> random, IEnumerable<string> bannedNames = null)
+        {
+            string name = GenerateUncheckedName(random);
+
+            if (bannedNames == null) return name;
+
+            for (int i = 0; i < maxBannedAttempts && bannedNames.Any(bannedName => IsLookAlike(name, bannedName)); i++)
+            {
+                name = GenerateUncheckedName(random);
+            }
+
+            return name;
+        }
+
+        // Same name, same opening (Aldor and Aldan) or only a letter or two apart (Bren and Bran)
+        public static bool IsLookAlike(string name, string other)
+        {
+            if (string.IsNullOrEmpty(name) || string.IsNullOrEmpty(other)) return false;
+
+            string first = name.ToLowerInvariant();
+            string second = other.ToLowerInvariant();
+
+            if (first.Length >= lookAlikePrefixLength && second.Length >= lookAlikePrefixLength && string.CompareOrdinal(first, 0, second, 0, lookAlikePrefixLength) == 0) return true;
+
+            return GetEditDistance(first, second) <= lookAlikeDistance;
+        }
+
+        private static int GetEditDistance(string first, string second)
+        {
+            int[] previous = new int[second.Length + 1];
+            int[] current = new int[second.Length + 1];
+
+            for (int j = 0; j <= second.Length; j++) previous[j] = j;
+
+            for (int i = 1; i <= first.Length; i++)
+            {
+                current[0] = i;
+
+                for (int j = 1; j <= second.Length; j++)
+                {
+                    int cost = first[i - 1] == second[j - 1] ? 0 : 1;
+                    current[j] = System.Math.Min(System.Math.Min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + cost);
+                }
+
+                (previous, current) = (current, previous);
+            }
+
+            return previous[second.Length];
+        }
+
+        private string GenerateUncheckedName(System.Func<float> random)
         {
             EnsureInputFilesAreLoaded();
 
@@ -123,8 +181,8 @@ namespace HHG.FantasyNameGenerator.Runtime
 
             do
             {
-                prefix = prefixes[Random.Range(0, prefixes.Count)];
-                suffix = suffixes[Random.Range(0, suffixes.Count)];
+                prefix = prefixes[Range(random, prefixes.Count)];
+                suffix = suffixes[Range(random, suffixes.Count)];
 
                 length = prefix.Length + suffix.Length;
 
@@ -133,9 +191,9 @@ namespace HHG.FantasyNameGenerator.Runtime
             char prefixLastChar = prefix[^1];
             char suffixFirstChar = suffix[0];
 
-            bool insertMiddleChar = Random.value < middleLetterChance || prefixLastChar == suffixFirstChar || length < maxLength;
+            bool insertMiddleChar = random() < middleLetterChance || prefixLastChar == suffixFirstChar || length < maxLength;
 
-            string name = insertMiddleChar ? InsertMiddleLetter(prefix, suffix) : prefix + suffix;
+            string name = insertMiddleChar ? InsertMiddleLetter(prefix, suffix, random) : prefix + suffix;
 
             return name;
         }

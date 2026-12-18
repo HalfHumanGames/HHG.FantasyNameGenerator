@@ -1,6 +1,6 @@
 {
-    "name": "HHG.FantasyNameGenerator.Runtime",
-    "rootNamespace": "HHG.FantasyNameGenerator.Runtime",
+    "name": "HHG.NameGenerator.Runtime",
+    "rootNamespace": "HHG.NameGenerator.Runtime",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],
